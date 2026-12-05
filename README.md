@@ -1,8 +1,5 @@
-# AI Studio Challenge Project Title
+# WWEX-1B: Delivery Performance and Smart Carrier Selection for Multi-Carrier Shipping
 
-> 💡 **Note for the team:** This is just a template. Update the above title with your AI Studio Challenge Project name. Remove all guidance notes and example text in this template and populate this README with your own content. You can work on this README throughout AI Studio, and get feedback from your AI Studio Coach and Challenge Advisor before finalizing it.  
-
----
 
 ### 👥 **Team Members**
 
@@ -10,7 +7,7 @@
 
 | Name             | GitHub Handle | Contribution                                                             |
 |------------------|---------------|--------------------------------------------------------------------------|
-| Taylor Nguyen    | @taylornguyen | Data exploration, visualization, overall project coordination            |
+| Nabilah Nisar    | @Nabilah2025  | Data preprocessing, LGB model development, overall project coordination            |
 | Jordan Ramirez   | @jramirez     | Data collection, exploratory data analysis (EDA), dataset documentation  |
 | Amina Hassan     | @aminahassan  | Data preprocessing, feature engineering, data validation                 |
 | Priya Mehta      | @pmehta       | Model selection, hyperparameter tuning, model training and optimization  |
@@ -20,12 +17,11 @@
 
 ## 🎯 **Project Highlights**
 
-**Example:**
-
-- Developed a machine learning model using `[model type/technique]` to address `[challenge project task]`.
-- Achieved `[key metric or result]`, demonstrating `[value or impact]` for `[host company]`.
-- Generated actionable insights to inform business decisions at `[host company or stakeholders]`.
-- Implemented `[specific methodology]` to address industry constraints or expectations.
+- Developed a **CatBoost regression model** to predict shipment transit times and improve delivery performance across multi-carrier shipping networks.
+- Achieved a **0.51-day Mean Absolute Error (MAE)**, outperforming the approximately 0.84-day promised-date baseline.
+- Conducted **feature engineering and model comparison** to identify key factors influencing transit times, including shipment characteristics, carrier performance, weather, congestion, and seasonality.
+- Generated actionable insights into delivery performance and carrier reliability to support data-driven carrier selection and shipping decisions at **Worldwide Express**.
+- Implemented data preprocessing and validation strategies to address real-world data quality challenges, including missing values, inconsistent carrier labels, ZIP code formatting, and anomalous shipment weights.
 
 ---
 
