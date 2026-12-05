@@ -9,8 +9,8 @@
 |------------------|---------------|--------------------------------------------------------------------------|
 | Nabilah Nisar    | @Nabilah2025  | Data preprocessing, LGB model development, overall project coordination            |
 | Nishant Vinod Nambiar   | @nishant-nambiar     | Data cleaning, CatBoost model development, model evaluation and error analysis  |
-| Amina Hassan     | @aminahassan  | Data preprocessing, feature engineering, data validation                 |
-| Priya Mehta      | @pmehta       | Model selection, hyperparameter tuning, model training and optimization  |
+| Samia Mayssan     | @simsima23  | Counterfactual carrier recommendation, model training and optimization            |
+| Priya Mehta      | @pmehta       | Counterfactual carrier recommendation, model training and optimization  |
 | Chris Park       | @chrispark    | Model evaluation, performance analysis, results interpretation           |
 
 ---
