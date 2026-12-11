@@ -19,3 +19,19 @@ Model training and evaluation notebooks live here — one notebook per model
   on a separate test split you haven't touched.
 - **Name the file after the model**, e.g. `catboost_transit.ipynb`,
   `lgb_transit.ipynb`.
+
+## `*_is_late.ipynb` — late-delivery classification (Track B)
+
+`catboost_is_late.ipynb`, `lgb_is_late.ipynb` and `logreg_is_late.ipynb` each predict
+`is_late` (`1` if `transit_days > promised_days`, else `0` — the complement of
+`delivered_on_time`), on the same 70/15/15 split (`SEED = 1234`) and feature set as the
+transit-time notebooks, minus `transit_days`/`delivered_on_time` themselves (leakage).
+Each one ran its own ~1000-draw random hyperparameter search, selected by PR-AUC on
+validation (late shipments are ~27% of rows, so PR-AUC is more informative than
+ROC-AUC here).
+
+`is_late_model_comparison.ipynb` refits all three with their winning hyperparameters on
+the exact same split and scores them head-to-head. **CatBoost won** (PR-AUC 0.769 vs.
+LightGBM's 0.766 and logistic regression's 0.736) and is the one to build on for
+carrier lateness-risk ranking; the other two are kept for the record but shouldn't be
+extended further.
