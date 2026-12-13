@@ -17,12 +17,12 @@
 
 ## 🎯 Project Highlights
 
-- Developed a **CatBoost regression model** to predict shipment transit times and improve delivery performance across multi-carrier shipping networks.
+- Developed a multi-quantile **CatBoost regression model** to predict shipment transit times and improve delivery performance across multi-carrier shipping networks.
 - Focusing on model interpretability, expanded ML model into a multi-quantile output system for data-backed window delivery systems, enabling more accurate delivery time predictions and improved customer/carrier experience.
 - Achieved a **0.51-day Mean Absolute Error (MAE)**, outperforming the approximately 0.84-day promised-date baseline.
 - Conducted **feature engineering and model comparison** to identify factors influencing transit times, including shipment characteristics, carrier performance, weather, congestion, and seasonality.
 - Analyzed carrier performance and reliability to generate insights supporting data-driven shipping and carrier selection decisions at **Worldwide Express (WWEX)**.
-- Addressed real-world data quality challenges through preprocessing strategies involving missing values, inconsistent carrier labels, ZIP code formatting, and anomalous shipment weights.
+<!-- - Addressed real-world data quality challenges through preprocessing strategies involving missing values, inconsistent carrier labels, ZIP code formatting, and anomalous shipment weights. -->
 
 ---
 
