@@ -10,14 +10,15 @@
 | Nabilah Nisar    | @Nabilah2025  | Data preprocessing, LGB model development, overall project coordination            |
 | Nishant Vinod Nambiar   | @nishant-nambiar     | Data cleaning, CatBoost model development, model evaluation and error analysis  |
 | Samia Mayssan     | @simsima23  | Counterfactual carrier recommendation, model training and optimization            |
-| Priya Mehta      | @pmehta       | Counterfactual carrier recommendation, model training and optimization  |
-| Chris Park       | @chrispark    | Model evaluation, performance analysis, results interpretation           |
+| Jesse Flores      | @jesse-flores       | Model Training and Exploration, Quantile Models Development  |
+<!-- | Chris Park       | @chrispark    | Model evaluation, performance analysis, results interpretation           | -->
 
 ---
 
 ## 🎯 Project Highlights
 
 - Developed a **CatBoost regression model** to predict shipment transit times and improve delivery performance across multi-carrier shipping networks.
+- Focusing on model interpretability, expanded ML model into a multi-quantile output system for data-backed window delivery systems, enabling more accurate delivery time predictions and improved customer/carrier experience.
 - Achieved a **0.51-day Mean Absolute Error (MAE)**, outperforming the approximately 0.84-day promised-date baseline.
 - Conducted **feature engineering and model comparison** to identify factors influencing transit times, including shipment characteristics, carrier performance, weather, congestion, and seasonality.
 - Analyzed carrier performance and reliability to generate insights supporting data-driven shipping and carrier selection decisions at **Worldwide Express (WWEX)**.
@@ -142,6 +143,18 @@ We also evaluated a CatBoost regression model using the following configuration:
 | Early Stopping | 100 rounds |
 | Loss Function | MAE |
 | Random State | 1234 |
+
+---
+
+## Model Expansion: Multi-Quantile Output System
+
+After evaluating our initial models, we expanded them -- focusing on our CatBoost model -- to predict multiple quantile of shipment transit times. This approach allows us to provide a range of predicted delivery windows, enhancing the accuracy and reliability of our predictions.
+
+Our single-point prediction model was extended to output P10, P50, and P90 quantiles, representing the 10th, 50th (median), and 90th percentiles of predicted transit times.
+
+This multi-quantile output system enables merchants to offer customers more informed delivery windows, improving customer satisfaction and trust.
+
+Results from the multi-quantile model showed alignment across our model's predictions, with the P50 quantile closely matching the median of actual transit times, while the P10 ("best case") and P90 ("worst case") quantiles provided a reliable range for expected delivery.
 
 ---
 
