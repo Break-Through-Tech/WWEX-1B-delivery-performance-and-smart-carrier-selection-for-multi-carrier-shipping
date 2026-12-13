@@ -11,6 +11,7 @@
 | Nishant Vinod Nambiar   | @nishant-nambiar     | Data cleaning, CatBoost model development, model evaluation and error analysis  |
 | Samia Mayssan     | @simsima23  | Counterfactual carrier recommendation, model training and optimization            |
 | Jesse Flores      | @jesse-flores       | Model Training and Exploration, Quantile Models Development  |
+| Jacob Kadari | @JaCARYK | Carrier cost prediction, baseline comparisons, and quote error analysis |
 <!-- | Chris Park       | @chrispark    | Model evaluation, performance analysis, results interpretation           | -->
 
 ---
@@ -76,6 +77,18 @@ Open the cloned repository in VS Code. Ensure that the Python and Jupyter extens
 Navigate to the `notebooks/` directory and open the desired `.ipynb` file.
 
 Select the appropriate Python kernel and run the notebook cells to reproduce the data preprocessing, feature engineering, model training, and evaluation workflows.
+
+### Model notebook guide
+
+| What you want to predict or compare | Notebook |
+|---|---|
+| Transit time in days | [lgb_transit.ipynb](models/lgb_transit.ipynb) and [catboost_transit.ipynb](models/catboost_transit.ipynb) |
+| Delivery windows (P10, P50, P90) | [catboost_transit.ipynb](models/catboost_transit.ipynb) contains the CatBoost quantile model. [model_comparison.ipynb](models/model_comparison.ipynb) compares point estimates and quantiles across models. |
+| Late-delivery risk | [catboost_is_late.ipynb](models/catboost_is_late.ipynb), [lgb_is_late.ipynb](models/lgb_is_late.ipynb), and [logreg_is_late.ipynb](models/logreg_is_late.ipynb). Results are compared in [is_late_model_comparison.ipynb](models/is_late_model_comparison.ipynb). |
+| Carrier charge in dollars | [cost_rate_prediction.ipynb](models/cost_rate_prediction.ipynb) compares cost regressors and evaluates quote errors. |
+| Carrier and service options by cost and delivery time | [counterfactual_scoring.ipynb](https://github.com/Break-Through-Tech/WWEX-1B-delivery-performance-and-smart-carrier-selection-for-multi-carrier-shipping/blob/edf6e4bb2644ba55832238383ddffd30fe5d1b36/models/counterfactual_scoring.ipynb) is available in [PR #34](https://github.com/Break-Through-Tech/WWEX-1B-delivery-performance-and-smart-carrier-selection-for-multi-carrier-shipping/pull/34). |
+
+To reproduce the cost results, run [clean_data.ipynb](notebooks/clean_data.ipynb) from `notebooks/` to generate `engineered_features.csv`, then run [cost_rate_prediction.ipynb](models/cost_rate_prediction.ipynb) from `models/`.
 
 ---
 
@@ -171,6 +184,23 @@ Our models were evaluated against the promised-date baseline to determine whethe
 | CatBoost (Rounded Predictions) | 0.468 |
 
 The CatBoost model achieved a lower MAE than the promised-date baseline, demonstrating an improvement in shipment transit-time prediction accuracy.
+
+### Predicting carrier cost before booking
+
+The cost model estimates the billed carrier charge (`carrier_cost_usd`) for a proposed shipment. It uses 21 inputs, including carrier, service level, route, weight, dimensions, pallet count, and fuel surcharge. We excluded fields derived from the bill, such as cost per mile, and actual delivery outcomes. An estimate can be paired with predicted transit time to compare the price of faster service.
+
+We split 39,747 synthetic shipments into 70% training, 15% validation, and 15% test sets with seed `1234`. Of three CatBoost and two LightGBM configurations, CatBoost achieved the lowest validation mean absolute error (MAE). It used depth `6`, learning rate `0.05`, RMSE loss, a maximum of `2,000` trees, and early stopping after `100` rounds without improvement in validation MAE.
+
+| Estimate on 5,963 held-out shipments | MAE (USD) | RMSE (USD) |
+|---|---:|---:|
+| Historical median for the same carrier and service | 12.90 | 33.49 |
+| CatBoost cost estimate | 1.33 | 2.30 |
+
+CatBoost reduced average quote error by 89.7% against the carrier-and-service median. Average absolute error was $1.11 for parcels and $2.66 for less-than-truckload freight. These results measure how closely the model reproduced synthetic charges. Validation on real carrier invoices is still needed.
+
+![Actual versus predicted charges on the left and a histogram of predicted minus actual charges on the right, both in US dollars](docs/figures/carrier-cost-errors.png)
+
+The diagonal marks an exact quote. In the histogram, negative errors are underquotes and positive errors are overquotes.
 
 ---
 
