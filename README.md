@@ -141,7 +141,7 @@ We addressed several data quality issues to improve consistency and reliability 
 
 ## 🧠 Model Development
 
-### Method & Tool Justification
+### Method Justification
 We selected gradient-boosted decision trees (**CatBoost** and **LightGBM**) over simpler linear baselines for three main reasons:
 1. **Non-Linear Interactions:** Transit delays depend on complex interactions (e.g., how a specific carrier's reliability degrades under winter weather or peak congestion), which linear models cannot capture.
 2. **Native Categorical Handling:** Our dataset relies heavily on categorical features (`carrier`, `service_level`, `origin_metro`, `dest_metro`). CatBoost processes these natively without manual one-hot encoding, reducing overfitting.
