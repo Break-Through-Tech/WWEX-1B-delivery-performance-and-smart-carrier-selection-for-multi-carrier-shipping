@@ -3,7 +3,7 @@
 
 ### 👥 **Team Members**
 
-**Example:**
+<!-- **Example:** -->
 
 | Name             | GitHub Handle | Contribution                                                             |
 |------------------|---------------|--------------------------------------------------------------------------|
@@ -12,6 +12,7 @@
 | Samia Mayssan     | @simsima23  | Counterfactual carrier recommendation, model training and optimization            |
 | Jesse Flores      | @jesse-flores       | Model Training and Exploration, Quantile Models Development  |
 | Jacob Kadari | @JaCARYK | Carrier cost prediction, baseline comparisons, and quote error analysis |
+| Ananth Kini | @AnanthKini1 | Late-delivery classification modeling, hyperparameter tuning, and PR-AUC/ROC-AUC evaluation |
 <!-- | Chris Park       | @chrispark    | Model evaluation, performance analysis, results interpretation           | -->
 
 ---
@@ -38,8 +39,8 @@
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd <repository-name>
+git clone https://github.com/Break-Through-Tech/WWEX-1B-delivery-performance-and-smart-carrier-selection-for-multi-carrier-shipping/
+cd WWEX-1B-delivery-performance-and-smart-carrier-selection-for-multi-carrier-shipping
 ```
 
 ### 2. Set Up a Python Environment
@@ -66,6 +67,10 @@ Install the Python libraries used in this project:
 
 ```bash
 pip install numpy pandas matplotlib seaborn scikit-learn lightgbm catboost jupyter
+```
+or
+```bash
+pip install -r requirements.txt
 ```
 
 ### 4. Open the Project in VS Code
@@ -108,6 +113,17 @@ Accurate delivery estimates are essential to maintaining customer trust. By impr
 ---
 
 ## 📊 Data Exploration
+### Dataset Description
+
+This project uses the **ShipStation Global Multi-Carrier Shipment Dataset**, a synthetic dataset containing no real customer or carrier operational data.
+
+- **Size:** 40k training rows and 10k test rows in CSV format
+- **Structure:** 31 features spanning **6 fictional carriers**, **6 service levels**, **306 origin-to-destination lanes**, and two shipping modes (parcel and LTL freight).
+- **Features & Targets:** Inputs include shipment attributes (carrier, service level, distance, zone, weight, dimensions), external context known at ship time (weather severity, network congestion, promised SLA days), and two withheld targets of `transit_days` (regression) and `delivered_on_time` (classification, roughly 70% on-time / 30% late).
+
+### Exploratory Data Analysis (EDA) & Key Insights
+
+Before modeling, we explored distributions, carrier reliability, and feature correlations to understand what drives delivery delays. We realized transit times frequently exceed published carrier promises as well as that on-time performance varies substantially across carriers
 
 ### Data Cleaning & Preprocessing
 
@@ -124,6 +140,12 @@ We addressed several data quality issues to improve consistency and reliability 
 ---
 
 ## 🧠 Model Development
+
+### Method & Tool Justification
+We selected gradient-boosted decision trees (**CatBoost** and **LightGBM**) over simpler linear baselines for three main reasons:
+1. **Non-Linear Interactions:** Transit delays depend on complex interactions (e.g., how a specific carrier's reliability degrades under winter weather or peak congestion), which linear models cannot capture.
+2. **Native Categorical Handling:** Our dataset relies heavily on categorical features (`carrier`, `service_level`, `origin_metro`, `dest_metro`). CatBoost processes these natively without manual one-hot encoding, reducing overfitting.
+3. **Multi-Quantile Support:** CatBoost's native 'MultiQuantile' loss allowed us to predict P10, P50, and P90 delivery windows in a single training pass.
 
 We experimented with tree-based gradient boosting models to predict shipment transit times. Our approach focused on improving prediction accuracy through feature engineering, model comparison, and hyperparameter tuning.
 
@@ -169,6 +191,8 @@ This multi-quantile output system enables merchants to offer customers more info
 
 Results from the multi-quantile model showed alignment across our model's predictions, with the P50 quantile closely matching the median of actual transit times, while the P10 ("best case") and P90 ("worst case") quantiles provided a reliable range for expected delivery.
 
+![Quantile CatBoost delivery windows by carrier](docs/figures/quantile-delivery-windows.png)
+
 ---
 
 ## 📈 Results & Key Findings
@@ -204,6 +228,20 @@ The diagonal marks an exact quote. In the histogram, negative errors are underqu
 
 ---
 
+## Discussion & Reflection
+
+### What Worked Well
+- **Tree-Based Models vs. Baselines:** CatBoost and LightGBM both outperformed the naive promised-date baseline and linear regression , cutting transit-time error.
+- **Multi-Quantile Models:** Extending CatBoost to predict P10, P50, and P90 quantiles delivered coverage across every carrier, giving WWEX a practical, customer-facing delivery window.
+- **Full Scafolding:** Combining our transit-time (P90) and carrier cost models into a counterfactual scoring framework showed that switching carrier and service level can raise 90%-confident on-time delivery from 26% to 92% for only ~5% more cost.
+
+### What Didn't Work & Limitations
+- **Linear Baselines Underfit:** Linear regression and linear quantile regression struggled with non-linear carrier/lane interactions and were computationally slow to fit on 32k rows.
+- **Carrier-Specific Error Gaps:** Error analysis showed higher prediction errors on specific carriers even during low weather severity, indicating unobserved operational variance not captured in the features.
+- **Synthetic Data:** Because the dataset is synthetic, all cost and transit-time improvements must be validated on historical WWEX production shipments and live carrier invoices before deployment.
+
+---
+
 ## 🚀 Next Steps
 
 - **Carrier Capacity Constraints:** Introduce carrier capacity limits to account for shipment volume when recommending alternative carriers.
@@ -214,7 +252,7 @@ The diagonal marks an exact quote. In the histogram, negative errors are underqu
 
 ## 📝 License
 
-[Add the project license here once approved by the Challenge Advisor.]
+Educational project not licensed for commercial redistribution.
 
 ---
 
