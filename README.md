@@ -64,12 +64,53 @@
 
 ## 🧠 **Model Development**
 
-**You might consider describing the following (as applicable):**
+All models train on `notebooks/engineered_features.csv`, the engineered feature set (not
+raw data), with a 70/15/15 train/validation/test split (`SEED = 1234`) and hyperparameters
+chosen on validation only, reported on a held-out test split.
 
-* Model(s) used (e.g., CNN with transfer learning, regression models)
-* Feature selection and Hyperparameter tuning strategies
-* Training setup (e.g., % of data for training/validation, evaluation metric, baseline performance)
+### Transit-time regression
 
+CatBoost and LightGBM regressors predict `transit_days` directly. CatBoost's tuned model
+reached a **0.51-day MAE**, beating the ~0.84-day MAE of just trusting the promised
+delivery date (see `models/catboost_transit.ipynb`, `models/lgb_transit.ipynb`).
+
+### Quantile regression (P10 / P50 / P90)
+
+The same CatBoost model was retrained with a `MultiQuantile` loss to output a delivery
+**window** (P10–P90 days) instead of a single point estimate, for calibrated
+customer-facing promises. On the test set, P10/P90 coverage landed within a point of
+their 10%/90% targets, with a mean P10–P90 interval width of 1.61 days
+(`models/catboost_transit.ipynb`, section 10–11).
+
+Beyond the regression and quantile work above, we also built a separate late-delivery
+classifier — see the "Late-Delivery Classification" section below.
+
+---
+
+## 🚦 **Late-Delivery Classification**
+
+Separately from the regression and quantile work above, we built a classifier for
+`is_late` (`1` if `transit_days > promised_days`, else `0`) — a binary lateness-risk score
+usable before a shipment even ships. CatBoost, LightGBM, and logistic regression were each
+tuned with a 1000-draw random hyperparameter search (selected by PR-AUC on validation,
+since late shipments are only ~27% of rows), then compared head-to-head on the same
+held-out test split (`models/is_late_model_comparison.ipynb`):
+
+| Model | PR-AUC | ROC-AUC | Precision | Recall |
+|---|---|---|---|---|
+| **CatBoost (kept)** | **0.769** | **0.896** | 0.669 | 0.740 |
+| LightGBM | 0.766 | 0.894 | 0.736 | 0.614 |
+| Logistic Regression | 0.736 | 0.880 | 0.720 | 0.573 |
+| Base rate | 0.268 | 0.500 | — | — |
+
+CatBoost was kept as the lateness-risk model: it edged out the others on both ranking
+metrics, and its native categorical handling fits this data's high-cardinality columns
+(carrier, origin/destination metro) well. Carrier identity, ship day-of-week, and weather
+severity were the strongest predictors of lateness — carrier choice outweighs every other
+factor, which directly motivates the carrier-selection half of this project. See
+`models/catboost_is_late.ipynb` and `models/README.md` for the full writeup.
+
+![Precision–recall curve for the is_late classifier](models/assets/is_late_pr_curve.png)
 
 ---
 
