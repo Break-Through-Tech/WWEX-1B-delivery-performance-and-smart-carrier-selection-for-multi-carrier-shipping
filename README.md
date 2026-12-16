@@ -195,6 +195,35 @@ Results from the multi-quantile model showed alignment across our model's predic
 
 ---
 
+## 🚦 Late-Delivery Classification
+
+Beyond the transit-time and quantile regressors above, we also built a separate
+classifier for `is_late` (`1` if `transit_days > promised_days`, else `0`) — a
+binary lateness-risk score usable before a shipment even ships.
+
+CatBoost, LightGBM, and logistic regression ([catboost_is_late.ipynb](models/catboost_is_late.ipynb),
+[lgb_is_late.ipynb](models/lgb_is_late.ipynb), [logreg_is_late.ipynb](models/logreg_is_late.ipynb))
+were each tuned with a 1000-draw random hyperparameter search, selected by PR-AUC on
+validation since late shipments are only ~27% of rows, then compared head-to-head on the
+same held-out test split in [is_late_model_comparison.ipynb](models/is_late_model_comparison.ipynb):
+
+| Model | PR-AUC | ROC-AUC | Precision | Recall |
+|---|---:|---:|---:|---:|
+| **CatBoost (kept)** | **0.769** | **0.896** | 0.669 | 0.740 |
+| LightGBM | 0.766 | 0.894 | 0.736 | 0.614 |
+| Logistic Regression | 0.736 | 0.880 | 0.720 | 0.573 |
+| Base rate | 0.268 | 0.500 | — | — |
+
+CatBoost was kept as the lateness-risk model: it edged out the others on both ranking
+metrics, and its native categorical handling fits this data's high-cardinality columns
+(carrier, origin/destination metro) well. Carrier identity, ship day-of-week, and weather
+severity were the strongest predictors of lateness — carrier choice outweighs every other
+factor, directly motivating the carrier-selection half of this project.
+
+![Precision-recall curve for the is_late classifier, CatBoost vs. the base rate](docs/figures/is_late_pr_curve.png)
+
+---
+
 ## 📈 Results & Key Findings
 
 We used **Mean Absolute Error (MAE)** as our primary evaluation metric to measure the average difference between predicted and actual shipment transit times, in days.
